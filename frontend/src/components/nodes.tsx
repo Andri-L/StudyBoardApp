@@ -338,9 +338,11 @@ export const NoteNode = memo(function NoteNode({ data, selected }: NodeProps<Not
           value={color}
           compact
           label="Color"
+          allowEmpty
           onChange={(value) => {
-            setColor(value);
-            void updateNote(note.id, text, value);
+            const next = value || noteColors[0];
+            setColor(next);
+            void updateNote(note.id, text, next);
           }}
         />
       </div>

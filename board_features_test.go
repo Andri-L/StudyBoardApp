@@ -117,6 +117,12 @@ func TestSetItemColorAndArrows(t *testing.T) {
 	if app.state.Boards[0].Cards[0].Color != "#fff4b8" {
 		t.Fatal("card color not set")
 	}
+	if _, err := app.SetItemColor("board-1", "card-1", ""); err != nil {
+		t.Fatal(err)
+	}
+	if app.state.Boards[0].Cards[0].Color != "" {
+		t.Fatal("card color not cleared")
+	}
 	if _, err := app.SetItemColor("board-1", "card-1", "#ff0000"); err == nil {
 		t.Fatal("expected arbitrary color rejection")
 	}

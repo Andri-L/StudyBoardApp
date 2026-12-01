@@ -18,8 +18,8 @@ referencias a rutas reales.
 - Renombrar archivos y carpetas reales desde el tablero o el navegador.
 - Flechas rectas, en curva S y cuadradas con selección, movimiento,
   redimensionado de extremos, ajuste a bordes de tarjeta y color.
-- Paneles desplegables de color para flechas, tarjetas, notas e informes
-  (9 colores).
+- Paneles desplegables de color para flechas, tarjetas, notas e informes,
+  incluida la opción “Sin color” para volver al fondo por defecto.
 - Temas claro y oscuro persistentes.
 - Las notas y flechas guardan texto, color y coordenadas en `state.json`.
 - Varios tableros por materia y navegador de carpetas integrado.

@@ -262,7 +262,7 @@ func (a *App) UpdateArrow(boardID, arrowID string, x1, y1, x2, y2 float64, arrow
 
 // SetItemColor sets a pastel background for a card, note or workflow result.
 func (a *App) SetItemColor(boardID, itemID, color string) (AppState, error) {
-	if !containsString(pastelColors, color) {
+	if color != "" && !containsString(pastelColors, color) {
 		return AppState{}, fmt.Errorf("color no permitido")
 	}
 	a.mu.Lock()

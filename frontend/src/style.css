@@ -4048,6 +4048,55 @@ input:focus-visible {
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.2);
   flex: 0 0 auto;
+  position: relative;
+}
+
+.color-picker-dot.empty {
+  background: var(--surface) !important;
+}
+
+.color-picker-dot.empty::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 5px;
+  height: 1px;
+  background: var(--text-3);
+  transform: rotate(-45deg);
+}
+
+.color-picker-clear {
+  width: 100%;
+  height: 26px;
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 10.5px;
+  text-align: left;
+}
+
+.color-picker-clear:hover,
+.color-picker-clear.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.color-picker-clear-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background:
+    linear-gradient(to top right, transparent 45%, var(--text-3) 46%, var(--text-3) 54%, transparent 55%),
+    var(--surface);
+  flex: 0 0 auto;
 }
 
 .color-picker-label {

@@ -9,6 +9,7 @@ interface Props {
   label?: string;
   compact?: boolean;
   title?: string;
+  allowEmpty?: boolean;
 }
 
 interface PanelPosition {
@@ -16,7 +17,7 @@ interface PanelPosition {
   top: number;
 }
 
-export default function ColorPicker({ colors, value, onChange, label, compact = false, title }: Props) {
+export default function ColorPicker({ colors, value, onChange, label, compact = false, title, allowEmpty = false }: Props) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<PanelPosition>({ left: 0, top: 0 });
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -26,7 +27,7 @@ export default function ColorPicker({ colors, value, onChange, label, compact = 
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const panelWidth = 146;
-    const panelHeight = 116;
+    const panelHeight = allowEmpty ? 154 : 116;
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - panelWidth - 8));
     const top = rect.bottom + panelHeight + 12 > window.innerHeight
       ? Math.max(8, rect.top - panelHeight - 6)
@@ -71,7 +72,7 @@ export default function ColorPicker({ colors, value, onChange, label, compact = 
           setOpen((current) => !current);
         }}
       >
-        <span className="color-picker-dot" style={{ background: value || colors[0] }} />
+        <span className={`color-picker-dot ${value ? '' : 'empty'}`} style={{ background: value || colors[0] }} />
         {!compact && <span className="color-picker-label">{label || 'Color'}</span>}
         <ChevronDown size={12} className={open ? 'open' : ''} />
       </button>
@@ -100,6 +101,20 @@ export default function ColorPicker({ colors, value, onChange, label, compact = 
                 />
               ))}
             </div>
+            {allowEmpty && (
+              <button
+                type="button"
+                className={`color-picker-clear ${!value ? 'active' : ''}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onChange('');
+                  setOpen(false);
+                }}
+              >
+                <span className="color-picker-clear-dot" />
+                Sin color
+              </button>
+            )}
           </div>,
           document.body,
         )}

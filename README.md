@@ -24,7 +24,8 @@ references to real paths.
 - Rename real files and folders from the board or folder browser.
 - Straight, S-curve and square arrows with selection, movement, endpoint
   resizing, snapping to card edges and color controls.
-- Dropdown color panels for arrows, cards, notes and reports (9 colors).
+- Dropdown color panels for arrows, cards, notes and reports, including a
+  default “Sin color” option for surfaces.
 - Light and dark themes, persisted across launches.
 - Notes and arrows persist text, color, and coordinates in the board JSON.
 - Multiple boards per subject and an integrated folder browser.

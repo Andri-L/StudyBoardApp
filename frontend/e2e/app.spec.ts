@@ -345,6 +345,19 @@ test('changes a card background from the right-click palette', async ({ page }) 
   await expect(page.locator('.video-node')).toHaveCSS('background-color', 'rgb(255, 244, 184)');
 });
 
+test('clears a card background color', async ({ page }) => {
+  await page.locator('.video-node').click({ button: 'right' });
+  await page.locator('.node-menu-palette .color-picker-trigger').click();
+  await page.locator('.color-picker-clear').click();
+  await expect.poll(async () =>
+    page.evaluate(() => {
+      const call = (window as any).__calls.filter((item: any) => item.name === 'SetItemColor').at(-1);
+      return call?.args?.[1] ?? null;
+    }),
+  ).toBe('');
+  await expect(page.locator('.video-node')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
 test('selects an arrow and changes its type', async ({ page }) => {
   await page.locator('.board-arrow').first().locator('path').first().click({ force: true });
   await expect(page.locator('.selection-toolbar')).toContainText('Flecha');

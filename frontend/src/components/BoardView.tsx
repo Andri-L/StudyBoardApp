@@ -304,8 +304,9 @@ function BoardInner() {
         <div className="toolbar-actions">
           <QuickSettings />
           <ThemeToggle />
-          <button className="icon-btn" title="Ajustes" onClick={openSettings}>
-            <Settings size={16} />
+          <button className="btn btn-ghost" title="Ajustes" onClick={openSettings}>
+            <Settings size={15} />
+            Ajustes
           </button>
           <button className="btn btn-ghost" onClick={() => void openWorkflowDialog()}>
             <Workflow size={15} />
@@ -538,8 +539,9 @@ function BoardInner() {
             <span className="selection-label">Tarjeta</span>
             <ColorPicker
               colors={PASTEL_COLORS}
-              value={selectedCard.color || '#ffffff'}
+              value={selectedCard.color || ''}
               label="Fondo"
+              allowEmpty
               onChange={(color) => void setItemColor(selectedCard.id, color)}
             />
           </div>
@@ -584,8 +586,9 @@ function BoardInner() {
             <div className="node-menu-palette">
               <ColorPicker
                 colors={PASTEL_COLORS}
-                value={nodeMenu.color || '#ffffff'}
+                value={nodeMenu.color || ''}
                 label="Fondo"
+                allowEmpty
                 onChange={(color) => {
                   void setItemColor(nodeMenu.itemId, color);
                   setNodeMenu(null);

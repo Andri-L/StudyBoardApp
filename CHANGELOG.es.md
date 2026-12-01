@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · [Español](CHANGELOG.es.md)
 
+## v1.3.1 — 2026-12-01
+
+Etiqueta de Ajustes y colores de tarjeta borrables.
+
+### Cambiado
+
+- El botón de Ajustes en las barras del tablero y del visor ahora muestra la
+  etiqueta **Ajustes**, como el resto de botones.
+- Los selectores de color de tarjetas, notas e informes incluyen **Sin color**,
+  que restaura la superficie por defecto en vez de forzar un color pastel.
+
 ## v1.3.0 — 2026-12-01
 
 Navegación entre videos, atajos de reproducción y estado de visto.

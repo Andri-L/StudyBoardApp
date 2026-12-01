@@ -313,8 +313,9 @@ export default function ReviewView({ path }: Props) {
           >
             <ExternalLink size={16} />
           </button>
-          <button className="icon-btn" title="Ajustes" onClick={openSettings}>
-            <Settings size={16} />
+          <button className="btn btn-ghost" title="Ajustes" onClick={openSettings}>
+            <Settings size={15} />
+            Ajustes
           </button>
         </div>
       </header>

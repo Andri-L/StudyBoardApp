@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.1 — 2026-12-01
+
+Settings label and clearable card colors.
+
+### Changed
+
+- The Settings button in the board and video toolbars now shows the **Ajustes**
+  label like the other toolbar buttons.
+- Color pickers for cards, notes and reports now include **Sin color**, which
+  restores the default surface instead of forcing a pastel color.
+
 ## v1.3.0 — 2026-12-01
 
 Video navigation, playback shortcuts and watched state.
