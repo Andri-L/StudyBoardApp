@@ -13,6 +13,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import {
   Activity,
+  Check,
   CornerDownRight,
   Cpu,
   FolderOpen,
@@ -24,6 +25,7 @@ import {
   MoveUpRight,
   Pencil,
   Plus,
+  Settings,
   StickyNote,
   Workflow,
   X,
@@ -96,6 +98,8 @@ interface NodeMenuState {
   itemId: string;
   itemName: string;
   color?: string;
+  seen?: boolean;
+  isVideo?: boolean;
   renamePath?: string;
 }
 
@@ -123,6 +127,8 @@ function BoardInner() {
   const updateArrow = useStudyBoard((s) => s.updateArrow);
   const removeArrow = useStudyBoard((s) => s.removeArrow);
   const setItemColor = useStudyBoard((s) => s.setItemColor);
+  const setCardSeen = useStudyBoard((s) => s.setCardSeen);
+  const openSettings = useStudyBoard((s) => s.openSettings);
   const openWorkflowDialog = useStudyBoard((s) => s.openWorkflowDialog);
   const moveWorkflowResult = useStudyBoard((s) => s.moveWorkflowResult);
   const removeWorkflowResult = useStudyBoard((s) => s.removeWorkflowResult);
@@ -143,7 +149,7 @@ function BoardInner() {
       board
         ? [
             ...(board.cards ?? []).map((card) =>
-              [card.id, card.path, card.label, card.dateLabel || '', card.color || ''].join('~'),
+              [card.id, card.path, card.label, card.dateLabel || '', card.color || '', card.seen ? '1' : '0'].join('~'),
             ),
             ...(board.notes ?? []).map((note) => note.id),
             ...(board.results ?? []).map((result) =>
@@ -298,6 +304,9 @@ function BoardInner() {
         <div className="toolbar-actions">
           <QuickSettings />
           <ThemeToggle />
+          <button className="icon-btn" title="Ajustes" onClick={openSettings}>
+            <Settings size={16} />
+          </button>
           <button className="btn btn-ghost" onClick={() => void openWorkflowDialog()}>
             <Workflow size={15} />
             Ejecutar workflow
@@ -375,6 +384,8 @@ function BoardInner() {
               itemId,
               itemName: itemName || 'Elemento',
               color: card?.color || note?.color || result?.color,
+              seen: card?.seen,
+              isVideo: card?.kind === 'video',
               renamePath: card?.path,
             });
             setSelectedArrowId(null);
@@ -542,6 +553,20 @@ function BoardInner() {
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="node-menu-title" title={nodeMenu.itemName}>{nodeMenu.itemName}</div>
+            {nodeMenu.isVideo && (
+              <button
+                className="node-menu-check"
+                onClick={() => {
+                  void setCardSeen(nodeMenu.itemId, !nodeMenu.seen);
+                  setNodeMenu(null);
+                }}
+              >
+                <span className={`menu-checkbox ${nodeMenu.seen ? 'checked' : ''}`}>
+                  {nodeMenu.seen && <Check size={11} />}
+                </span>
+                Marcar como visto
+              </button>
+            )}
             {nodeMenu.renamePath && (
               <button
                 onClick={() => {

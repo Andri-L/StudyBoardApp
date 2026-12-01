@@ -16,6 +16,7 @@ type Card struct {
 	Label     string  `json:"label"`
 	DateLabel string  `json:"dateLabel,omitempty"`
 	Color     string  `json:"color,omitempty"`
+	Seen      bool    `json:"seen,omitempty"`
 	X         float64 `json:"x"`
 	Y         float64 `json:"y"`
 	Width     float64 `json:"width"`

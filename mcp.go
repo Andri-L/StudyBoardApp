@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	appVersion       = "1.2.3"
+	appVersion       = "1.3.0"
 	mcpServerVersion = appVersion
 )
 

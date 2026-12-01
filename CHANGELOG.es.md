@@ -2,6 +2,37 @@
 
 [English](CHANGELOG.md) · [Español](CHANGELOG.es.md)
 
+## v1.3.0 — 2026-12-01
+
+Navegación entre videos, atajos de reproducción y estado de visto.
+
+### Añadido
+
+- Botones de **video anterior/siguiente** a los lados del reproductor.
+- Navegación secuencial dentro de la carpeta actual. Los nombres numerados van
+  primero en orden numérico; los videos sin número van después por fecha de
+  creación, del más antiguo al más reciente.
+- Atajos de teclado en el visor:
+  - `←` / `→` retroceden/avanzan 10 segundos.
+  - `Alt + ←` / `Alt + →` van al video anterior/siguiente.
+- Casilla **Marcar como visto** en el menú contextual del video, con un chulo
+  verde en la tarjeta.
+- Ajuste de **visto automático**: el video se marca al iniciar la reproducción.
+  Se puede desactivar en Ajustes.
+- Diálogo de Ajustes con preferencias de reproducción y atajos.
+- Correcciones de contraste en modo oscuro para el selector de workflows, el
+  panel de transcripción, ajustes rápidos y diálogos relacionados.
+
+### Cambiado
+
+- El selector de workflows usa las mismas superficies oscuras que el resto de la
+  app.
+
+### Corregido
+
+- El texto del diálogo de workflows no se leía en modo oscuro porque las
+  tarjetas interiores seguían claras mientras el texto era claro.
+
 ## v1.2.3 — 2026-11-06
 
 Trazado inteligente de flechas cuadradas.

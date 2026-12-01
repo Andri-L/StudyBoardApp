@@ -7,6 +7,7 @@ import type {
   MediaInfo,
   ModelDownload,
   Transcript,
+  VideoNeighbors,
   Viewport,
   WorkflowInfo,
   WorkflowJob,
@@ -61,6 +62,12 @@ export const api = {
     invoke<AppState>('RemoveArrow', boardId, arrowId),
   setItemColor: (boardId: string, itemId: string, color: string) =>
     invoke<AppState>('SetItemColor', boardId, itemId, color),
+  setCardSeen: (boardId: string, cardId: string, seen: boolean) =>
+    invoke<AppState>('SetCardSeen', boardId, cardId, seen),
+  setVideoSeen: (path: string, seen: boolean) =>
+    invoke<AppState>('SetVideoSeen', path, seen),
+  getVideoNeighbors: (path: string) =>
+    invoke<VideoNeighbors>('GetVideoNeighbors', path),
   renamePath: (path: string, newName: string) =>
     invoke<AppState>('RenamePath', path, newName),
   getWorkflows: () => invoke<WorkflowInfo[]>('GetWorkflows'),

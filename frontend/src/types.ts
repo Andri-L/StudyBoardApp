@@ -11,6 +11,7 @@ export interface Card {
   label: string;
   dateLabel?: string;
   color?: string;
+  seen?: boolean;
   x: number;
   y: number;
   width: number;
@@ -56,6 +57,18 @@ export interface WorkflowVideo {
   duration: number;
   hasTranscript: boolean;
   segments: number;
+}
+
+export interface VideoNeighbor {
+  path: string;
+  name: string;
+}
+
+export interface VideoNeighbors {
+  previous: VideoNeighbor | null;
+  next: VideoNeighbor | null;
+  index: number;
+  total: number;
 }
 
 export interface WorkflowJob {

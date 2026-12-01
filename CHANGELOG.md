@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.3.0 — 2026-12-01
+
+Video navigation, playback shortcuts and watched state.
+
+### Added
+
+- **Previous/next video** buttons on the left and right of the player.
+- Sequential navigation within the current folder. Numbered filenames come
+  first in numeric order; unnumbered videos follow by creation date, oldest
+  first.
+- Keyboard shortcuts in the video viewer:
+  - `←` / `→` seek 10 seconds.
+  - `Alt + ←` / `Alt + →` go to the previous/next video.
+- **Mark as watched** checkbox in the video card context menu, with a green
+  check badge on the card.
+- **Automatic watched** setting: videos are marked as watched when playback
+  starts. Can be disabled in Settings.
+- Settings dialog with playback preferences and keyboard shortcuts.
+- Dark-mode contrast fixes across the workflow picker, transcript panel, quick
+  settings and related dialogs.
+
+### Changed
+
+- Workflow picker colors now use the same dark surfaces as the rest of the app.
+
+### Fixed
+
+- Workflow dialog text was unreadable in dark mode because inner cards stayed
+  light while using light text.
+
 ## v1.2.3 — 2026-11-06
 
 Smarter square arrow routing.

@@ -11,6 +11,7 @@ import JobsPanel from './components/JobsPanel';
 import Toast from './components/Toast';
 import WorkflowDialog from './components/WorkflowDialog';
 import WorkflowJobsPanel from './components/WorkflowJobsPanel';
+import SettingsDialog from './components/SettingsDialog';
 
 export default function App() {
   const loading = useStudyBoard((s) => s.loading);
@@ -99,6 +100,7 @@ export default function App() {
       </div>
       <FolderDrawer />
       <WorkflowDialog />
+      <SettingsDialog />
       {jobsOpen && <JobsPanel />}
       {workflowPanelOpen && <WorkflowJobsPanel />}
       <Toast />

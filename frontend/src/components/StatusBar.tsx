@@ -74,7 +74,7 @@ export default function StatusBar() {
             </>
           )}
         </button>
-        <span className="status-version">StudyBoard App 1.2.3</span>
+        <span className="status-version">StudyBoard App 1.3.0</span>
       </div>
     </footer>
   );

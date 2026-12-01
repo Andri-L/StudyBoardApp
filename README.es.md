@@ -28,6 +28,10 @@ referencias a rutas reales.
 - Visor de video sincronizado: clic en un timestamp salta al momento exacto.
 - Conversión a MP4 bajo demanda para formatos que WebView2 no reproduce.
 - Búsqueda dentro de la transcripción, modo “Seguir” y captura de frames.
+- Navegación al video anterior/siguiente dentro de una carpeta y salto de 10
+  segundos con el teclado.
+- Marcar videos como vistos, con opción de marcado automático al reproducir.
+- Diálogo de Ajustes para preferencias de reproducción y atajos.
 - Cola de transcripciones con progreso, cancelación y reintento.
 - Exportación a Markdown con timestamps y SRT.
 - Descarga y selección de modelos desde la interfaz, sin salir de la app.

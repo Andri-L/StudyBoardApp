@@ -30,6 +30,8 @@ interface StudyBoardStore {
   workflowPreselect: string[];
   workflowPanelOpen: boolean;
   theme: 'light' | 'dark';
+  autoSeen: boolean;
+  settingsOpen: boolean;
 
   init: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -49,6 +51,8 @@ interface StudyBoardStore {
   updateArrow: (arrowId: string, x1: number, y1: number, x2: number, y2: number, type: 'straight' | 's' | 'square', color: string) => Promise<void>;
   removeArrow: (arrowId: string) => Promise<void>;
   setItemColor: (itemId: string, color: string) => Promise<void>;
+  setCardSeen: (cardId: string, seen: boolean) => Promise<void>;
+  setVideoSeen: (path: string, seen: boolean, notify?: boolean) => Promise<void>;
   renamePath: (path: string, newName: string) => Promise<boolean>;
   moveCard: (boardId: string, cardId: string, x: number, y: number) => void;
   removeCard: (cardId: string) => Promise<void>;
@@ -79,6 +83,9 @@ interface StudyBoardStore {
   moveWorkflowResult: (resultId: string, x: number, y: number) => void;
   removeWorkflowResult: (resultId: string) => Promise<void>;
   setWorkflowPanelOpen: (open: boolean) => void;
+  setAutoSeen: (value: boolean) => void;
+  openSettings: () => void;
+  closeSettings: () => void;
   toggleTheme: () => void;
   showToast: (message: string, kind?: ToastKind) => void;
   dismissToast: () => void;
@@ -91,6 +98,7 @@ function activeBoardId(state: AppState | null): string {
 }
 
 const THEME_KEY = 'studyboard.theme';
+const AUTO_SEEN_KEY = 'studyboard.autoSeen';
 
 function initialTheme(): 'light' | 'dark' {
   try {
@@ -99,6 +107,14 @@ function initialTheme(): 'light' | 'dark' {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
     return 'light';
+  }
+}
+
+function initialAutoSeen(): boolean {
+  try {
+    return localStorage.getItem(AUTO_SEEN_KEY) !== 'false';
+  } catch {
+    return true;
   }
 }
 
@@ -122,6 +138,8 @@ export const useStudyBoard = create<StudyBoardStore>((set, get) => ({
   workflowPreselect: [],
   workflowPanelOpen: false,
   theme: initialTheme(),
+  autoSeen: initialAutoSeen(),
+  settingsOpen: false,
 
   init: async () => {
     set({ loading: true });
@@ -318,6 +336,30 @@ export const useStudyBoard = create<StudyBoardStore>((set, get) => ({
     try {
       const state = await api.setItemColor(boardId, itemId, color);
       set({ state });
+    } catch (err) {
+      get().showToast(friendlyError(err), 'error');
+    }
+  },
+
+  setCardSeen: async (cardId, seen) => {
+    const boardId = activeBoardId(get().state);
+    if (!boardId) return;
+    try {
+      const state = await api.setCardSeen(boardId, cardId, seen);
+      set({ state });
+      get().showToast(seen ? 'Video marcado como visto' : 'Marca de visto eliminada', 'success');
+    } catch (err) {
+      get().showToast(friendlyError(err), 'error');
+    }
+  },
+
+  setVideoSeen: async (path, seen, notify = true) => {
+    try {
+      const state = await api.setVideoSeen(path, seen);
+      set({ state });
+      if (notify) {
+        get().showToast(seen ? 'Video marcado como visto' : 'Marca de visto eliminada', 'success');
+      }
     } catch (err) {
       get().showToast(friendlyError(err), 'error');
     }
@@ -612,6 +654,18 @@ export const useStudyBoard = create<StudyBoardStore>((set, get) => ({
   },
 
   setWorkflowPanelOpen: (open) => set({ workflowPanelOpen: open }),
+
+  setAutoSeen: (value) => {
+    try {
+      localStorage.setItem(AUTO_SEEN_KEY, value ? 'true' : 'false');
+    } catch {
+      // Ignore restricted storage.
+    }
+    set({ autoSeen: value });
+  },
+
+  openSettings: () => set({ settingsOpen: true }),
+  closeSettings: () => set({ settingsOpen: false }),
 
   toggleTheme: () => {
     const next = get().theme === 'dark' ? 'light' : 'dark';

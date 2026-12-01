@@ -295,6 +295,60 @@ func (a *App) SetItemColor(boardID, itemID, color string) (AppState, error) {
 	return AppState{}, fmt.Errorf("elemento no encontrado")
 }
 
+// SetVideoSeen marks or unmarks every board card that references a video.
+func (a *App) SetVideoSeen(path string, seen bool) (AppState, error) {
+	path = absClean(path)
+	a.mu.RLock()
+	root := a.state.Workspace
+	a.mu.RUnlock()
+	if !insideRootResolved(root, path) || !isVideo(path) {
+		return AppState{}, fmt.Errorf("el video está fuera del espacio de trabajo")
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.setVideoSeenLocked(path, seen)
+	a.saveStateLocked()
+	return a.snapshotLocked(), nil
+}
+
+func (a *App) setVideoSeenLocked(path string, seen bool) {
+	for bi := range a.state.Boards {
+		for ci := range a.state.Boards[bi].Cards {
+			card := &a.state.Boards[bi].Cards[ci]
+			if card.Kind == "video" && samePath(card.Path, path) {
+				card.Seen = seen
+			}
+		}
+	}
+}
+
+// SetCardSeen marks or unmarks a video as watched. The state is shared by every
+// card that references the same video path.
+func (a *App) SetCardSeen(boardID, cardID string, seen bool) (AppState, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	i := a.boardIndex(boardID)
+	if i < 0 {
+		return AppState{}, fmt.Errorf("tablero no encontrado")
+	}
+	path := ""
+	for _, card := range a.state.Boards[i].Cards {
+		if card.ID == cardID {
+			if card.Kind != "video" {
+				return AppState{}, fmt.Errorf("solo se pueden marcar videos")
+			}
+			path = card.Path
+			break
+		}
+	}
+	if path == "" {
+		return AppState{}, fmt.Errorf("video no encontrado")
+	}
+	a.setVideoSeenLocked(path, seen)
+	a.saveStateLocked()
+	return a.snapshotLocked(), nil
+}
+
 // RenamePath renames a real video or folder and updates every board reference,
 // transcript cache entry and generated Markdown file that points to it.
 func (a *App) RenamePath(path, newName string) (AppState, error) {

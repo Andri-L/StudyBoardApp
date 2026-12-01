@@ -76,6 +76,7 @@ function fixture(): MockFixture {
               width: 304,
               height: 260,
               addedAt: now,
+              seen: false,
             },
             {
               id: 'card-2',
@@ -194,6 +195,38 @@ async function mockWails(page: Page) {
         const result = state.boards[0].results.find((item: any) => item.id === itemId);
         if (result) result.color = color;
         return clone(state);
+      },
+      SetCardSeen: async (_boardId: string, cardId: string, seen: boolean) => {
+        record('SetCardSeen', [cardId, seen]);
+        for (const board of state.boards) {
+          for (const card of board.cards) {
+            if (card.id === cardId) card.seen = seen;
+          }
+        }
+        return clone(state);
+      },
+      SetVideoSeen: async (path: string, seen: boolean) => {
+        record('SetVideoSeen', [path, seen]);
+        for (const board of state.boards) {
+          for (const card of board.cards) {
+            if (card.kind === 'video' && card.path.toLowerCase() === path.toLowerCase()) {
+              card.seen = seen;
+            }
+          }
+        }
+        return clone(state);
+      },
+      GetVideoNeighbors: async (path: string) => {
+        record('GetVideoNeighbors', [path]);
+        const second = path.toLowerCase().includes('23jul26');
+        const first = { path: 'C:\\Clases\\IA\\22Jul26\\clase-ia-22jul26.mp4', name: 'clase-ia-22jul26.mp4' };
+        const next = { path: 'C:\\Clases\\IA\\23Jul26\\clase-ia-23jul26.mp4', name: 'clase-ia-23jul26.mp4' };
+        return {
+          index: second ? 1 : 0,
+          total: 2,
+          previous: second ? first : null,
+          next: second ? null : next,
+        };
       },
       AddArrow: async (...args: any[]) => {
         record('AddArrow', args);
@@ -366,6 +399,61 @@ test('routes a square arrow around snapped cards', async ({ page }) => {
   const path = await page.locator('.board-arrow').nth(1).locator('path').nth(1).getAttribute('d');
   expect(path).toContain('545 66');
   expect(path).toContain('545 476');
+});
+
+test('marks a video as seen from the context menu', async ({ page }) => {
+  await page.locator('.video-node').click({ button: 'right' });
+  await page.getByRole('button', { name: 'Marcar como visto' }).click();
+  await expect.poll(async () =>
+    page.evaluate(() => (window as any).__calls.some((call: any) => call.name === 'SetCardSeen')),
+  ).toBe(true);
+  await expect(page.locator('.seen-badge')).toBeVisible();
+});
+
+test('marks a video as seen when playback starts', async ({ page }) => {
+  await page.getByRole('button', { name: 'Ver texto' }).click();
+  await expect(page.locator('.review-view')).toBeVisible();
+  await page.locator('video').dispatchEvent('play');
+  await expect.poll(async () =>
+    page.evaluate(() => (window as any).__calls.some((call: any) => call.name === 'SetVideoSeen')),
+  ).toBe(true);
+});
+
+test('navigates to the next video and with Alt+Right', async ({ page }) => {
+  await page.getByRole('button', { name: 'Ver texto' }).click();
+  await expect(page.locator('.review-title')).toContainText('22jul26');
+  await page.getByRole('button', { name: 'Video siguiente' }).click();
+  await expect(page.locator('.review-title')).toContainText('23jul26');
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect(page.locator('.review-title')).toContainText('22jul26');
+});
+
+test('stores the automatic seen setting', async ({ page }) => {
+  await page.locator('button[title="Ajustes"]').click();
+  const checkbox = page.locator('.settings-check input');
+  await expect(checkbox).toBeChecked();
+  await checkbox.click();
+  expect(await page.evaluate(() => localStorage.getItem('studyboard.autoSeen'))).toBe('false');
+});
+
+test('keeps the workflow picker readable in dark mode', async ({ page }) => {
+  await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
+  await page.getByRole('button', { name: 'Ejecutar workflow' }).first().click();
+  await expect(page.locator('.workflow-dialog')).toBeVisible();
+  expect(await page.locator('.workflow-pick-section').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(25, 25, 25)');
+  expect(await page.locator('.workflow-option').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(32, 32, 32)');
+});
+
+test('seeks 10 seconds with the arrow keys', async ({ page }) => {
+  await page.getByRole('button', { name: 'Ver texto' }).click();
+  const stage = page.locator('.video-stage');
+  await expect(stage).toHaveAttribute('data-current-time', '0');
+  await page.keyboard.press('ArrowRight');
+  await expect(stage).toHaveAttribute('data-current-time', '10');
+  await page.keyboard.press('ArrowLeft');
+  await expect(stage).toHaveAttribute('data-current-time', '0');
+  await page.keyboard.press('ArrowLeft');
+  await expect(stage).toHaveAttribute('data-current-time', '0');
 });
 
 test('queues a report translation from the result card', async ({ page }) => {

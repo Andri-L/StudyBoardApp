@@ -142,6 +142,32 @@ func TestSetItemColorAndArrows(t *testing.T) {
 	}
 }
 
+func TestSetCardSeen(t *testing.T) {
+	app := newFeatureTestApp(t)
+	app.state.Boards[0].Cards = append(app.state.Boards[0].Cards, Card{
+		ID: "card-1", Kind: "video", Path: "C:\\clase.mp4",
+	})
+	app.state.Boards = append(app.state.Boards, Board{
+		ID: "board-2", Name: "Otro", Cards: []Card{
+			{ID: "card-2", Kind: "video", Path: "C:\\clase.mp4"},
+		},
+	})
+	state, err := app.SetCardSeen("board-1", "card-1", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !state.Boards[0].Cards[0].Seen || !state.Boards[1].Cards[0].Seen {
+		t.Fatal("seen state should be shared by path")
+	}
+	state, err = app.SetCardSeen("board-1", "card-1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Boards[0].Cards[0].Seen || state.Boards[1].Cards[0].Seen {
+		t.Fatal("seen state was not cleared")
+	}
+}
+
 func TestExtractICSBlock(t *testing.T) {
 	content := "# Fechas\n\n## Resultado\n\n| Fecha | Evento |\n\n## Archivo ICS\n\n```ics\nBEGIN:VCALENDAR\nEND:VCALENDAR\n```\n"
 	cleaned, ics := extractICSBlock(content)

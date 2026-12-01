@@ -181,6 +181,11 @@ export const VideoNode = memo(function VideoNode({ data, selected }: NodeProps<C
             'Sin transcribir'
           )}
         </span>
+        {card.seen && (
+          <span className="seen-badge" title="Visto">
+            <Check size={13} />
+          </span>
+        )}
         <button
           className="thumb-play nodrag"
           title="Abrir video y transcripción"

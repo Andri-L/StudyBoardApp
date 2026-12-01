@@ -33,6 +33,9 @@ references to real paths.
 - Video player synchronized with the transcript; click a timestamp to seek.
 - On-demand MP4 conversion for formats that WebView2 cannot play.
 - In-transcript search, follow mode, and frame capture.
+- Previous/next video navigation within a folder, plus 10-second keyboard seek.
+- Mark videos as watched, with optional automatic marking on playback.
+- Settings dialog for playback preferences and shortcuts.
 - Transcription queue with progress, cancellation, and retry.
 - Markdown (with timestamps) and SRT export.
 - Model manager with bundled download support for `tiny`, `base`, `small`,

@@ -5,6 +5,8 @@ import {
   Camera,
   Captions,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCopy,
   Download,
   ExternalLink,
@@ -13,12 +15,13 @@ import {
   Play,
   RefreshCw,
   Search,
+  Settings,
   Sparkles,
   Workflow,
   X,
 } from 'lucide-react';
 import { activeJobForPath, boardById, useStudyBoard } from '../store';
-import type { MediaInfo, Segment, Transcript } from '../types';
+import type { MediaInfo, Segment, Transcript, VideoNeighbors } from '../types';
 import {
   api,
   fileName,
@@ -40,6 +43,10 @@ export default function ReviewView({ path }: Props) {
   const closeReview = useStudyBoard((s) => s.closeReview);
   const startTranscription = useStudyBoard((s) => s.startTranscription);
   const openWorkflowDialog = useStudyBoard((s) => s.openWorkflowDialog);
+  const openReview = useStudyBoard((s) => s.openReview);
+  const autoSeen = useStudyBoard((s) => s.autoSeen);
+  const setVideoSeen = useStudyBoard((s) => s.setVideoSeen);
+  const openSettings = useStudyBoard((s) => s.openSettings);
   const showToast = useStudyBoard((s) => s.showToast);
   const board = boardById(state);
 
@@ -53,6 +60,7 @@ export default function ReviewView({ path }: Props) {
   const [videoError, setVideoError] = useState(false);
   const [playbackPath, setPlaybackPath] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
+  const [neighbors, setNeighbors] = useState<VideoNeighbors | null>(null);
   const [frame, setFrame] = useState<{ src: string; time: number } | null>(null);
   const [capturing, setCapturing] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -110,6 +118,16 @@ export default function ReviewView({ path }: Props) {
   }, [transcript, query]);
 
   const card = board?.cards.find((c) => c.path.toLowerCase() === path.toLowerCase());
+  const isSeen = Boolean(
+    state?.boards.some((item) =>
+      item.cards.some(
+        (itemCard) =>
+          itemCard.kind === 'video' &&
+          itemCard.path.toLowerCase() === path.toLowerCase() &&
+          itemCard.seen,
+      ),
+    ),
+  );
 
   const seek = (seconds: number) => {
     const video = videoRef.current;
@@ -118,6 +136,73 @@ export default function ReviewView({ path }: Props) {
       void video.play().catch(() => undefined);
     }
   };
+
+  const seekTo = (seconds: number, play = false) => {
+    const video = videoRef.current;
+    const max = video && Number.isFinite(video.duration) && video.duration > 0
+      ? video.duration
+      : info?.duration || transcript?.duration || 0;
+    const next = Math.max(0, max > 0 ? Math.min(max, seconds) : seconds);
+    if (video) {
+      video.currentTime = next;
+      if (play) void video.play().catch(() => undefined);
+    }
+    setCurrentTime(next);
+  };
+
+  const seekBy = (delta: number) => {
+    const video = videoRef.current;
+    seekTo((video ? video.currentTime : currentTime) + delta);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getVideoNeighbors(path)
+      .then((value) => {
+        if (!cancelled) setNeighbors(value);
+      })
+      .catch(() => {
+        if (!cancelled) setNeighbors(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const editing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+      if (editing || document.querySelector('.modal-backdrop')) return;
+      if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (event.key === 'ArrowLeft' && neighbors?.previous) {
+          openReview(neighbors.previous.path);
+        } else if (event.key === 'ArrowRight' && neighbors?.next) {
+          openReview(neighbors.next.path);
+        }
+        return;
+      }
+      if (
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        event.preventDefault();
+        if (event.repeat) return;
+        seekBy(event.key === 'ArrowRight' ? 10 : -10);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [neighbors, currentTime, info?.duration, transcript?.duration, openReview]);
 
   const transcribe = () => {
     void startTranscription(path, card?.id || '');
@@ -191,6 +276,7 @@ export default function ReviewView({ path }: Props) {
           <h1 title={path}>{fileName(path)}</h1>
           <span>
             {formatDuration(duration)}
+            {neighbors && neighbors.total > 1 ? ` · ${neighbors.index + 1}/${neighbors.total}` : ''}
             {transcript ? ` · ${transcript.segments.length} segmentos` : ''}
             {transcript ? ` · ${transcript.language}` : ''}
           </span>
@@ -227,18 +313,24 @@ export default function ReviewView({ path }: Props) {
           >
             <ExternalLink size={16} />
           </button>
+          <button className="icon-btn" title="Ajustes" onClick={openSettings}>
+            <Settings size={16} />
+          </button>
         </div>
       </header>
 
       <div className="review-grid">
         <section className="review-player">
-          <div className="video-stage">
+          <div className="video-stage" data-current-time={Math.round(currentTime)}>
             <video
               ref={videoRef}
               src={state?.mediaBase ? mediaUrl(state.mediaBase, playbackPath || path) : undefined}
               controls
               preload="metadata"
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onPlay={() => {
+                if (autoSeen && !isSeen) void setVideoSeen(path, true, false);
+              }}
               onError={() => setVideoError(true)}
             />
             {videoError && (
@@ -271,6 +363,32 @@ export default function ReviewView({ path }: Props) {
                   </span>
                 )}
               </div>
+            )}
+            {neighbors && neighbors.total > 1 && (
+              <>
+                <button
+                  className="video-nav prev"
+                  disabled={!neighbors.previous}
+                  title={neighbors.previous ? `Anterior: ${neighbors.previous.name}` : 'No hay video anterior'}
+                  aria-label="Video anterior"
+                  onClick={() => {
+                    if (neighbors.previous) openReview(neighbors.previous.path);
+                  }}
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  className="video-nav next"
+                  disabled={!neighbors.next}
+                  title={neighbors.next ? `Siguiente: ${neighbors.next.name}` : 'No hay video siguiente'}
+                  aria-label="Video siguiente"
+                  onClick={() => {
+                    if (neighbors.next) openReview(neighbors.next.path);
+                  }}
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
             )}
           </div>
 
@@ -342,6 +460,8 @@ export default function ReviewView({ path }: Props) {
             <span>
               Usa el botón de cámara en cualquier línea para ver el frame de ese momento.
               Más adelante el LLM podrá usar esos frames como contexto visual.
+              <br />
+              <strong>←/→</strong> mueve 10 segundos · <strong>Alt + ←/→</strong> cambia de video.
             </span>
           </div>
         </section>
